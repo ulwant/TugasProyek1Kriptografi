@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vigenère Cipher — Kalkulator Enkripsi &amp; Dekripsi</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #eeede9;
+      --bg-info: #e6f1fb;
+      --bg-danger: #fcebeb;
+      --text-primary: #1a1a18;
+      --text-secondary: #5f5e5a;
+      --text-info: #185fa5;
+      --text-danger: #a32d2d;
+      --border-light: rgba(0,0,0,0.10);
+      --border-mid: rgba(0,0,0,0.20);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1e1e1c;
+        --bg-secondary: #2a2a27;
+        --bg-tertiary: #232320;
+        --bg-info: #0c447c;
+        --bg-danger: #791f1f;
+        --text-primary: #f0efe9;
+        --text-secondary: #b4b2a9;
+        --text-info: #85b7eb;
+        --text-danger: #f09595;
+        --border-light: rgba(255,255,255,0.10);
+        --border-mid: rgba(255,255,255,0.20);
+      }
+    }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 0.5px solid var(--border-light);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--bg-info);
+      color: var(--text-info);
+      font-size: 11px;
+      padding: 3px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ── Mode Toggle ── */
+    .mode-toggle {
+      display: flex;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border-light);
+      padding: 4px;
+      margin-bottom: 1.5rem;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 0.5px solid var(--border-mid);
+    }
+
+    /* ── Formula Box ── */
+    .formula-box {
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .formula-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .card label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .card textarea,
+    .card input[type=text] {
+      width: 100%;
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--text-primary);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .card textarea:focus,
+    .card input[type=text]:focus {
+      border-color: var(--border-mid);
+    }
+
+    .card textarea { min-height: 100px; }
+
+    /* ── Key Display ── */
+    .key-display {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .key-char {
+      background: var(--bg-info);
+      color: var(--text-info);
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* ── Run Button ── */
+    .run-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1.5px;
+      margin-bottom: 1rem;
+      transition: opacity 0.2s;
+    }
+
+    .run-btn:hover { opacity: 0.82; }
+    .run-btn:active { opacity: 0.6; }
+
+    /* ── Result Box ── */
+    .result-box {
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+    }
+
+    .result-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      word-break: break-all;
+      line-height: 1.7;
+      min-height: 32px;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 5px 14px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin-top: 12px;
+      transition: background 0.2s;
+    }
+
+    .copy-btn:hover { background: var(--bg-secondary); }
+
+    /* ── Error ── */
+    .error-msg {
+      background: var(--bg-danger);
+      color: var(--text-danger);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    /* ── Steps ── */
+    .steps-section { margin-top: 1.5rem; }
+
+    .steps-toggle {
+      background: transparent;
+      border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: background 0.2s;
+    }
+
+    .steps-toggle:hover { background: var(--bg-secondary); }
+
+    .step-table-wrap {
+      overflow-x: auto;
+      border: 0.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .step-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .step-table th {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      padding: 7px 12px;
+      text-align: left;
+      font-weight: 500;
+      border-bottom: 0.5px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    .step-table td {
+      padding: 6px 12px;
+      border-bottom: 0.5px solid var(--border-light);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .step-table tr:last-child td { border-bottom: none; }
+    .step-table tr:hover td { background: var(--bg-secondary); }
+
+    .highlight { color: var(--text-info); font-weight: 500; }
+
+    .more-note {
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-top: 0.5px solid var(--border-light);
+    }
+
+    /* ── Penjelasan ── */
+    .info-section {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 0.5px solid var(--border-light);
+    }
+
+    .info-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      margin-bottom: 1rem;
+    }
+
+    .info-section p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 0.75rem;
+    }
+
+    .info-section code {
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border-light);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 12px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 0.5px solid var(--border-light);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Kriptografi Klasik — Semester Genap 2025/2026</div>
+    <h1>Vigenère Cipher</h1>
+    <p>Kalkulator Enkripsi &amp; Dekripsi — 26 huruf alfabet</p>
+  </div>
+
+  <!-- Mode Toggle -->
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btn-enkripsi" onclick="setMode('enkripsi')">🔒 Enkripsi</button>
+    <button class="mode-btn" id="btn-dekripsi" onclick="setMode('dekripsi')">🔓 Dekripsi</button>
+  </div>
+
+  <!-- Formula -->
+  <div class="formula-box">
+    <div class="formula-title">Rumus</div>
+    <div id="formula-display">
+      <strong>Enkripsi:</strong> C<sub>i</sub> = (P<sub>i</sub> + K<sub>i</sub>) mod 26<br>
+      <strong>Dekripsi:</strong> P<sub>i</sub> = (C<sub>i</sub> − K<sub>i</sub> + 26) mod 26<br><br>
+      Keterangan: P = Plaintext, C = Ciphertext, K = Key (semua dalam nilai 0–25)
+    </div>
+  </div>
+
+  <!-- Input Text -->
+  <div class="card">
+    <label id="input-label">Plaintext</label>
+    <textarea id="input-text" placeholder="Masukkan teks di sini... (spasi dan tanda baca akan diabaikan)"></textarea>
+  </div>
+
+  <!-- Key -->
+  <div class="card">
+    <label>Kunci (Key)</label>
+    <input type="text" id="key-input" placeholder="Contoh: KUNCI" oninput="updateKeyDisplay()" />
+    <div class="key-display" id="key-display"></div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-msg" id="error-msg">Pesan error</div>
+
+  <!-- Button -->
+  <button class="run-btn" id="run-btn" onclick="process()">ENKRIPSI →</button>
+
+  <!-- Result -->
+  <div class="result-box">
+    <div class="result-label" id="result-label">Ciphertext</div>
+    <div class="result-text" id="result-text">—</div>
+    <button class="copy-btn" onclick="copyResult()">Salin hasil</button>
+  </div>
+
+  <!-- Steps -->
+  <div class="steps-section">
+    <button class="steps-toggle" id="steps-toggle-btn" onclick="toggleSteps()">
+      Tampilkan langkah-langkah ▾
+    </button>
+    <div id="steps-container" style="display:none;">
+      <div id="steps-table"></div>
+    </div>
+  </div>
+
+  <!-- Penjelasan Algoritma -->
+  <div class="info-section">
+    <h2>Cara Kerja Vigenère Cipher</h2>
+    <p>
+      Vigenère Cipher adalah metode enkripsi menggunakan <strong>kunci berulang (polyalphabetic substitution)</strong>.
+      Setiap huruf plaintext digeser berdasarkan nilai huruf kunci pada posisi yang bersesuaian.
+    </p>
+    <p>
+      <strong>Langkah enkripsi:</strong><br>
+      1. Ubah setiap huruf menjadi angka: A=0, B=1, ..., Z=25.<br>
+      2. Perluas kunci agar panjangnya sama dengan plaintext (kunci diulang).<br>
+      3. Hitung: <code>C = (P + K) mod 26</code><br>
+      4. Ubah angka kembali ke huruf.
+    </p>
+    <p>
+      <strong>Langkah dekripsi:</strong><br>
+      1. Hitung: <code>P = (C − K + 26) mod 26</code><br>
+      2. Ubah angka kembali ke huruf.
+    </p>
+    <p>
+      <strong>Contoh:</strong><br>
+      Plaintext: <code>SERANG</code> | Kunci: <code>KUNCI</code><br>
+      S(18)+K(10)=28 mod 26=2 → C<br>
+      E(4)+U(20)=24 mod 26=24 → Y<br>
+      R(17)+N(13)=30 mod 26=4 → E<br>
+      A(0)+C(2)=2 mod 26=2 → C<br>
+      N(13)+I(8)=21 mod 26=21 → V<br>
+      G(6)+K(10)=16 mod 26=16 → Q<br>
+      Ciphertext: <code>CYECVQ</code>
+    </p>
+  </div>
+
+  <footer>
+    Tugas Kriptografi Klasik — Implementasi Vigenère Cipher Standard (26 Huruf Alfabet)
+  </footer>
+
+</div>
+
+<script>
+  // ── State ──
+  let currentMode = 'enkripsi';
+  let lastSteps   = [];
+  let stepsVisible = false;
+
+  // ── Mode ──
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btn-enkripsi').classList.toggle('active', mode === 'enkripsi');
+    document.getElementById('btn-dekripsi').classList.toggle('active', mode === 'dekripsi');
+    document.getElementById('input-label').textContent   = mode === 'enkripsi' ? 'Plaintext'  : 'Ciphertext';
+    document.getElementById('run-btn').textContent       = mode === 'enkripsi' ? 'ENKRIPSI →' : '← DEKRIPSI';
+    document.getElementById('result-label').textContent  = mode === 'enkripsi' ? 'Ciphertext' : 'Plaintext';
+    document.getElementById('input-text').placeholder   = mode === 'enkripsi'
+      ? 'Masukkan teks di sini... (spasi dan tanda baca akan diabaikan)'
+      : 'Masukkan ciphertext di sini... (spasi dan tanda baca akan diabaikan)';
+    document.getElementById('result-text').textContent  = '—';
+    document.getElementById('error-msg').style.display  = 'none';
+    document.getElementById('steps-container').style.display = 'none';
+    stepsVisible = false;
+    document.getElementById('steps-toggle-btn').textContent = 'Tampilkan langkah-langkah ▾';
+  }
+
+  // ── Key Display ──
+  function updateKeyDisplay() {
+    const raw = document.getElementById('key-input').value.toUpperCase().replace(/[^A-Z]/g, '');
+    document.getElementById('key-input').value = raw;
+    document.getElementById('key-display').innerHTML =
+      raw.split('').map(c => `<div class="key-char">${c}</div>`).join('');
+  }
+
+  // ── Proses Enkripsi / Dekripsi ──
+  function process() {
+    const rawInput = document.getElementById('input-text').value.toUpperCase();
+    const text     = rawInput.replace(/[^A-Z]/g, '');
+    const key      = document.getElementById('key-input').value.toUpperCase().replace(/[^A-Z]/g, '');
+    const errEl    = document.getElementById('error-msg');
+
+    // Validasi
+    if (!key) {
+      errEl.style.display = 'block';
+      errEl.textContent   = 'Kunci tidak boleh kosong! Masukkan minimal 1 huruf.';
+      return;
+    }
+    if (!text) {
+      errEl.style.display = 'block';
+      errEl.textContent   = 'Teks tidak boleh kosong!';
+      return;
+    }
+    errEl.style.display = 'none';
+
+    const steps  = [];
+    let result   = '';
+    let ki       = 0;
+
+    for (let i = 0; i < text.length; i++) {
+      const p    = text.charCodeAt(i) - 65;
+      const k    = key.charCodeAt(ki % key.length) - 65;
+      const kChar = key[ki % key.length];
+      let c;
+
+      if (currentMode === 'enkripsi') {
+        c = (p + k) % 26;
+      } else {
+        c = ((p - k) + 26) % 26;
+      }
+
+      const cChar = String.fromCharCode(c + 65);
+      const op    = currentMode === 'enkripsi'
+        ? `(${p} + ${k}) mod 26 = ${c}`
+        : `(${p} − ${k} + 26) mod 26 = ${c}`;
+
+      steps.push({ i: i + 1, p: text[i], pNum: p, k: kChar, kNum: k, op, cNum: c, c: cChar });
+      result += cChar;
+      ki++;
+    }
+
+    document.getElementById('result-text').textContent = result;
+    lastSteps = steps;
+    if (stepsVisible) renderSteps();
+  }
+
+  // ── Render Tabel Langkah ──
+  function renderSteps() {
+    const isEnk   = currentMode === 'enkripsi';
+    const pLabel  = isEnk ? 'Plaintext' : 'Ciphertext';
+    const cLabel  = isEnk ? 'Ciphertext' : 'Plaintext';
+    const preview = lastSteps.slice(0, 60);
+
+    const rows = preview.map(s => `
+      <tr>
+        <td>${s.i}</td>
+        <td class="highlight">${s.p}</td>
+        <td>${s.pNum}</td>
+        <td class="highlight">${s.k}</td>
+        <td>${s.kNum}</td>
+        <td>${s.op}</td>
+        <td>${s.cNum}</td>
+        <td class="highlight">${s.c}</td>
+      </tr>`).join('');
+
+    const moreNote = lastSteps.length > 60
+      ? `<div class="more-note">... dan ${lastSteps.length - 60} karakter lainnya</div>` : '';
+
+    document.getElementById('steps-table').innerHTML = `
+      <div class="step-table-wrap">
+        <table class="step-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>${pLabel} (char)</th>
+              <th>${pLabel} (val)</th>
+              <th>Key (char)</th>
+              <th>Key (val)</th>
+              <th>Operasi</th>
+              <th>Hasil (val)</th>
+              <th>${cLabel} (char)</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${moreNote}
+      </div>`;
+  }
+
+  // ── Toggle Steps ──
+  function toggleSteps() {
+    if (!lastSteps.length) {
+      alert('Jalankan enkripsi/dekripsi terlebih dahulu.');
+      return;
+    }
+    stepsVisible = !stepsVisible;
+    const container = document.getElementById('steps-container');
+    const btn       = document.getElementById('steps-toggle-btn');
+    if (stepsVisible) {
+      renderSteps();
+      container.style.display = 'block';
+      btn.textContent          = 'Sembunyikan langkah-langkah ▴';
+    } else {
+      container.style.display = 'none';
+      btn.textContent          = 'Tampilkan langkah-langkah ▾';
+    }
+  }
+
+  // ── Copy Result ──
+  function copyResult() {
+    const text = document.getElementById('result-text').textContent;
+    if (text === '—') return;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Tersalin! ✓';
+      setTimeout(() => btn.textContent = 'Salin hasil', 1800);
+    }).catch(() => {
+      prompt('Salin teks berikut:', text);
+    });
+  }
+</script>
+</body>
+</html>
